@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { dateLabel, money, slotLabel, todayInDhaka } from '@/lib/format';
+import { dateLabel, firstBookableDate, isBookableDate, money, slotLabel } from '@/lib/format';
+import { slotsQuery } from '@/lib/slots';
 import { useAuth } from '@/hooks/useAuth';
 import SlotPicker from './SlotPicker';
 import { FormError } from './States';
@@ -14,18 +15,18 @@ export default function BookingPanel({ turf }) {
   const { user } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
-  // The home page board links here with ?date=...&hour=..., so that hour is already chosen.
-  // A wrong value in the URL is harmless: the server checks every booking again.
-  const searchParams = useSearchParams();
-  const today = todayInDhaka();
-  const urlDate = searchParams.get('date');
-  const urlHour = Number(searchParams.get('hour'));
-  const hasSlotInUrl = /^\d{4}-\d{2}-\d{2}$/.test(urlDate) && urlDate >= today && urlHour >= turf.openHour && urlHour < turf.closeHour;
-  const [date, setDate] = useState(hasSlotInUrl ? urlDate : today);
-  const [hour, setHour] = useState(hasSlotInUrl ? urlHour : null);
 
-  // After login they come back to this turf with the same hour chosen
-  const thisPage = hour === null ? `/turfs/${turf._id}` : `/turfs/${turf._id}?date=${date}&hour=${hour}`;
+  // The timetable links here with ?date=...&hour=..., so that hour is already chosen
+  const searchParams = useSearchParams();
+  const urlDate = searchParams.get('date');
+  const hasUrlDate = isBookableDate(urlDate);
+  const [date, setDate] = useState(hasUrlDate ? urlDate : firstBookableDate);
+  const [hour, setHour] = useState(hasUrlDate && searchParams.has('hour') ? Number(searchParams.get('hour')) : null);
+
+  // The wanted hour counts only while the server says it is free. Somebody else may have taken it.
+  const { data: slots } = useQuery({ ...slotsQuery(turf._id, date), enabled: Boolean(date) });
+  const isFree = Boolean(slots?.some((slot) => slot.hour === hour && slot.available));
+  const isTaken = Boolean(slots) && hour !== null && !isFree;
 
   const book = useMutation({
     mutationFn: () => api('/bookings', { method: 'POST', body: { turfId: turf._id, date, hour } }),
@@ -39,36 +40,43 @@ export default function BookingPanel({ turf }) {
         router.push('/dashboard/bookings');
       }
     },
-    onError: () => {
-      setHour(null);
-      queryClient.invalidateQueries({ queryKey: ['availability', turf._id] });
-    },
+    onError: () => queryClient.invalidateQueries({ queryKey: ['availability', turf._id] }),
   });
+  const isPaying = book.isPending || book.isSuccess;
+
+  function chooseHour(newHour) {
+    book.reset(); // a new choice clears the old error
+    setHour(newHour);
+  }
+
+  // After login they come back to this turf with the same hour chosen
+  const thisPage = isFree ? `/turfs/${turf._id}?date=${date}&hour=${hour}` : `/turfs/${turf._id}`;
 
   return (
-    <section className="panel self-start p-4 sm:p-6 lg:sticky lg:top-6">
-      <h2 className="text-3xl">Book your hour</h2>
-      <div className="mt-4">
-        <SlotPicker turfId={turf._id} date={date} hour={hour} onDateChange={setDate} onHourChange={setHour} />
-      </div>
-      <div className="mt-5 space-y-3">
-        {hour !== null && (
-          <p className="flex items-end justify-between gap-4">
-            <span>{dateLabel(date)}<br />{slotLabel(hour)}</span>
-            <strong className="narrow text-4xl">{money(turf.pricePerHour)}</strong>
-          </p>
-        )}
-        <FormError error={book.error} />
-        {!user && (
-          <Link href={`/login?redirect=${encodeURIComponent(thisPage)}`} className="btn-lime w-full">Log in to book</Link>
-        )}
+    <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <SlotPicker turfId={turf._id} date={date} hour={hour} onDateChange={setDate} onHourChange={chooseHour} />
+
+      {/* Always on the screen: at the side on wide screens, at the bottom on phones */}
+      <section
+        aria-label="Your booking"
+        className="sticky bottom-0 -mx-4 mt-6 flex flex-wrap items-center gap-3 border-t border-line bg-white p-4 lg:top-8 lg:bottom-auto lg:mx-0 lg:mt-0 lg:flex-col lg:items-stretch lg:self-start lg:rounded-lg lg:border lg:p-5"
+      >
+        <div className="flex-1" aria-live="polite">
+          <p className="text-xl font-semibold">{money(turf.pricePerHour)}</p>
+          {isFree && !isPaying && <p>{dateLabel(date)}<br />{slotLabel(hour)}</p>}
+          {isPaying && <p>Taking you to the payment page</p>}
+          {!isFree && !isTaken && !isPaying && <p className="text-muted">Choose a free hour</p>}
+          {isTaken && !book.error && !isPaying && <p className="text-foul">That hour is not free. Choose another one.</p>}
+          <FormError error={book.error} />
+        </div>
+        {!user && <Link href={`/login?redirect=${encodeURIComponent(thisPage)}`} className="btn-primary">Log in to book</Link>}
         {user?.role === 'player' && (
-          <button type="button" className="btn-lime w-full" disabled={hour === null || book.isPending || book.isSuccess} onClick={() => book.mutate()}>
-            {book.isPending || book.isSuccess ? 'Opening payment…' : 'Book and pay'}
+          <button type="button" className="btn-primary" disabled={!isFree || isPaying} onClick={() => book.mutate()}>
+            {isPaying ? 'Please wait…' : 'Book and pay'}
           </button>
         )}
-        {user && user.role !== 'player' && <p className="text-muted">Only player accounts can book a turf.</p>}
-      </div>
-    </section>
+        {user && user.role !== 'player' && <p className="text-muted">Only player accounts can book.</p>}
+      </section>
+    </div>
   );
 }
