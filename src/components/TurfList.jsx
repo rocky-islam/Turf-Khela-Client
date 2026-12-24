@@ -1,18 +1,27 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { SPORTS } from '@/lib/format';
+import { PARTS_OF_DAY, SPORTS, dateLabel, firstBookableDate, isBookableDate, todayInDhaka } from '@/lib/format';
 import Pagination from './Pagination';
-import TurfCard from './TurfCard';
+import TurfRows from './TurfRows';
 import { Empty, ErrorBox, Loading } from './States';
 
 // The filters live in the URL, so a filtered list can be shared, bookmarked and reloaded.
 export default function TurfList() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const queryString = searchParams.toString();
+  const [showFilters, setShowFilters] = useState(false);
+
+  // The date and time of day only choose which hours we show. The server filters by the rest.
+  const date = isBookableDate(searchParams.get('date')) ? searchParams.get('date') : firstBookableDate();
+  const partOfDay = Object.hasOwn(PARTS_OF_DAY, searchParams.get('time')) ? searchParams.get('time') : 'evening';
+  const serverParams = new URLSearchParams(searchParams);
+  serverParams.delete('date');
+  serverParams.delete('time');
+  const queryString = serverParams.toString();
 
   const { data, isPending, error, refetch } = useQuery({
     queryKey: ['turfs', queryString],
@@ -39,50 +48,59 @@ export default function TurfList() {
 
   return (
     <>
-      <div className="mt-6 grid gap-3 rounded-lg bg-chalk p-3 sm:grid-cols-3 sm:p-4 lg:grid-cols-[1fr_auto_auto_auto]">
-        <form onSubmit={handleSearch} className="flex gap-2 sm:col-span-3 lg:col-span-1">
+      <div className="mt-6 grid gap-2">
+        <form onSubmit={handleSearch} className="flex gap-2">
           <input
             key={value('search')} name="search" type="search" defaultValue={value('search')} maxLength={80}
-            aria-label="Search by name or area" placeholder="Search by name or area" className="field"
+            aria-label="City, area or turf name" placeholder="City, area or turf name" className="field"
           />
           <button className="btn-primary">Search</button>
         </form>
-        <select aria-label="Sport" className="field" value={value('sport')} onChange={(e) => update({ sport: e.target.value })}>
-          <option value="">All sports</option>
-          {SPORTS.map((sport) => <option key={sport}>{sport}</option>)}
-        </select>
-        <select aria-label="City" className="field" value={value('city')} onChange={(e) => update({ city: e.target.value })}>
-          <option value="">All cities</option>
-          {data?.cities.map((city) => <option key={city}>{city}</option>)}
-        </select>
-        <select aria-label="Sort" className="field" value={value('sort')} onChange={(e) => update({ sort: e.target.value })}>
-          <option value="">Newest first</option>
-          <option value="price-low">Lowest price</option>
-          <option value="price-high">Highest price</option>
-        </select>
+        {/* Phones hide the filters behind this button, so the first turf stays on the screen */}
+        <button type="button" className="btn-outline sm:hidden" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
+          {showFilters ? 'Hide filters' : 'Date and filters'}
+        </button>
+        <div className={`${showFilters ? 'grid' : 'hidden'} grid-cols-2 gap-2 sm:grid sm:grid-cols-5`}>
+          <input
+            type="date" aria-label="Date" className="field max-sm:col-span-2" value={date} min={todayInDhaka()}
+            onChange={(e) => update({ date: e.target.value })}
+          />
+          <select aria-label="Time of day" className="field" value={partOfDay} onChange={(e) => update({ time: e.target.value })}>
+            {Object.entries(PARTS_OF_DAY).map(([key, part]) => <option key={key} value={key}>{part.label}</option>)}
+          </select>
+          <select aria-label="Sport" className="field" value={value('sport')} onChange={(e) => update({ sport: e.target.value })}>
+            <option value="">All sports</option>
+            {SPORTS.map((sport) => <option key={sport}>{sport}</option>)}
+          </select>
+          <select aria-label="City" className="field" value={value('city')} onChange={(e) => update({ city: e.target.value })}>
+            <option value="">All cities</option>
+            {data?.cities.map((city) => <option key={city}>{city}</option>)}
+          </select>
+          <select aria-label="Sort" className="field" value={value('sort')} onChange={(e) => update({ sort: e.target.value })}>
+            <option value="">Newest first</option>
+            <option value="price-low">Lowest price</option>
+            <option value="price-high">Highest price</option>
+          </select>
+        </div>
       </div>
 
-      <div className="mt-6">
-        {isPending && <Loading label="Loading turfs" />}
-        {error && <ErrorBox error={error} onRetry={refetch} />}
-        {data && !error && (
-          <>
-            <p className="mb-5 text-muted" aria-live="polite">
-              {data.total} {data.total === 1 ? 'turf' : 'turfs'} found
-            </p>
-            {data.turfs.length === 0 ? (
-              <Empty title="No turf matches these filters">
-                <button type="button" className="btn-outline mt-2" onClick={() => router.push('/turfs')}>Clear filters</button>
-              </Empty>
-            ) : (
-              <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-                {data.turfs.map((turf) => <TurfCard key={turf._id} turf={turf} />)}
-              </div>
-            )}
-            <Pagination page={data.page} totalPages={data.totalPages} onChange={(page) => update({ page: String(page) })} />
-          </>
-        )}
-      </div>
+      {isPending && <Loading label="Loading turfs" />}
+      {error && <ErrorBox error={error} onRetry={refetch} />}
+      {data && !error && data.turfs.length === 0 && (
+        <Empty title="No turfs found">
+          <p>Try another area, or look at all turfs.</p>
+          <button type="button" className="btn-outline mt-4" onClick={() => router.push('/turfs')}>Show all turfs</button>
+        </Empty>
+      )}
+      {data && !error && data.turfs.length > 0 && (
+        <>
+          <p className="mt-8 mb-3 text-muted" aria-live="polite">
+            {data.total} {data.total === 1 ? 'turf' : 'turfs'}, {PARTS_OF_DAY[partOfDay].label.toLowerCase()} of {dateLabel(date)}
+          </p>
+          <TurfRows turfs={data.turfs} date={date} partOfDay={partOfDay} />
+          <Pagination page={data.page} totalPages={data.totalPages} onChange={(page) => update({ page: String(page) })} />
+        </>
+      )}
     </>
   );
 }

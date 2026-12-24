@@ -6,8 +6,8 @@ export const metadata = { title: 'All turfs' };
 
 export default function TurfsPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="page-title">Find a turf</h1>
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+      <h1>Find a turf</h1>
       <Suspense fallback={<Loading />}>
         <TurfList />
       </Suspense>
