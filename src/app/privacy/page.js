@@ -1,3 +1,5 @@
+import PolicyPage from '@/components/PolicyPage';
+
 export const metadata = { title: 'Privacy policy' };
 
 const SECTIONS = [
@@ -7,29 +9,9 @@ const SECTIONS = [
   ['Who can see your data', 'The owner of a turf you book can see your name, your email address and that booking. Admins can see all users, bookings and payments. We do not sell your data or show ads.'],
   ['Cookies', 'We use one cookie of our own. It keeps you logged in for up to 7 days and is removed when you log out. Google and Stripe may set their own cookies when you use their login button or payment page.'],
   ['Where the data is kept', 'In a MongoDB Atlas database that only our server can use.'],
+  ['Deleting your data', 'Ask us through the help page. Contact there is public, so please do not write personal details in your message.'],
 ];
 
 export default function PrivacyPage() {
-  return (
-    <article className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
-      <h1>Privacy policy</h1>
-      <p className="mt-2 text-muted">Last updated: 24 December 2026</p>
-      {SECTIONS.map(([title, text]) => (
-        <section key={title} className="mt-8">
-          <h2 className="text-xl">{title}</h2>
-          <p className="mt-2">{text}</p>
-        </section>
-      ))}
-      <section className="mt-8">
-        <h2 className="text-xl">Questions, or deleting your data</h2>
-        <p className="mt-2">
-          Open an issue on our{' '}
-          <a href="https://github.com/rocky-islam/Turf-Khela-Client/issues" className="font-semibold text-pitch underline">
-            GitHub page
-          </a>
-          . Issues are public, so please do not write personal details there.
-        </p>
-      </section>
-    </article>
-  );
+  return <PolicyPage title="Privacy policy" current="/privacy" sections={SECTIONS} />;
 }
