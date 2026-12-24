@@ -14,7 +14,9 @@ import { FormError } from './States';
 export default function AuthForm({ mode }) {
   const isRegister = mode === 'register';
   const router = useRouter();
-  const redirect = useSearchParams().get('redirect');
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get('redirect');
+  const firstRole = searchParams.get('role') === 'owner' ? 'owner' : 'player'; // "List your turf" links here with ?role=owner
   const { user, setUser } = useAuth();
 
   // Runs after a login, and also when somebody who is already logged in opens this page
@@ -37,7 +39,7 @@ export default function AuthForm({ mode }) {
   const otherLink = redirect ? `${otherPage}?redirect=${encodeURIComponent(redirect)}` : otherPage;
 
   return (
-    <div className="mx-auto w-full max-w-sm px-4 py-12 sm:py-20">
+    <div className="mx-auto w-full max-w-md px-4 py-12 sm:py-20">
       <h1>{isRegister ? 'Create your account' : 'Log in'}</h1>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         {isRegister && (
@@ -65,8 +67,8 @@ export default function AuthForm({ mode }) {
             <legend className="mb-1">I want to</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {[['player', 'Book turfs'], ['owner', 'List my turf']].map(([value, label]) => (
-                <label key={value} className="flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 has-checked:border-pitch">
-                  <input type="radio" name="role" value={value} defaultChecked={value === 'player'} className="accent-pitch" />
+                <label key={value} className="flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 has-checked:border-ink has-checked:bg-mist">
+                  <input type="radio" name="role" value={value} defaultChecked={value === firstRole} className="accent-pitch" />
                   {label}
                 </label>
               ))}
@@ -81,7 +83,7 @@ export default function AuthForm({ mode }) {
       <GoogleButton onCredential={(credential) => auth.mutate({ path: '/auth/google', body: { credential } })} />
       <p className="mt-6 text-center text-muted">
         {isRegister ? 'Already have an account?' : 'New here?'}{' '}
-        <Link href={otherLink} className="font-semibold text-pitch underline">
+        <Link href={otherLink} className="link">
           {isRegister ? 'Log in' : 'Create an account'}
         </Link>
       </p>

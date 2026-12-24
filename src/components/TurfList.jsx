@@ -6,7 +6,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { PARTS_OF_DAY, SPORTS, dateLabel, firstBookableDate, isBookableDate, todayInDhaka } from '@/lib/format';
 import Pagination from './Pagination';
-import TurfRows from './TurfRows';
+import TurfGrid from './TurfGrid';
 import { Empty, ErrorBox, Loading } from './States';
 
 // The filters live in the URL, so a filtered list can be shared, bookmarked and reloaded.
@@ -21,6 +21,7 @@ export default function TurfList() {
   const serverParams = new URLSearchParams(searchParams);
   serverParams.delete('date');
   serverParams.delete('time');
+  serverParams.set('limit', '8'); // fills whole rows of 2 or 4 cards
   const queryString = serverParams.toString();
 
   const { data, isPending, error, refetch } = useQuery({
@@ -48,7 +49,7 @@ export default function TurfList() {
 
   return (
     <>
-      <div className="mt-6 grid gap-2">
+      <div className="grid gap-3 rounded-2xl bg-mist p-3 sm:p-4 xl:grid-cols-[1fr_1.6fr]">
         <form onSubmit={handleSearch} className="flex gap-2">
           <input
             key={value('search')} name="search" type="search" defaultValue={value('search')} maxLength={80}
@@ -60,7 +61,7 @@ export default function TurfList() {
         <button type="button" className="btn-outline sm:hidden" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
           {showFilters ? 'Hide filters' : 'Date and filters'}
         </button>
-        <div className={`${showFilters ? 'grid' : 'hidden'} grid-cols-2 gap-2 sm:grid sm:grid-cols-5`}>
+        <div className={`${showFilters ? 'grid' : 'hidden'} grid-cols-2 gap-3 sm:grid sm:grid-cols-5`}>
           <input
             type="date" aria-label="Date" className="field max-sm:col-span-2" value={date} min={todayInDhaka()}
             onChange={(e) => update({ date: e.target.value })}
@@ -94,10 +95,10 @@ export default function TurfList() {
       )}
       {data && !error && data.turfs.length > 0 && (
         <>
-          <p className="mt-8 mb-3 text-muted" aria-live="polite">
+          <p className="mt-8 mb-5 text-lg text-muted" aria-live="polite">
             {data.total} {data.total === 1 ? 'turf' : 'turfs'}, {PARTS_OF_DAY[partOfDay].label.toLowerCase()} of {dateLabel(date)}
           </p>
-          <TurfRows turfs={data.turfs} date={date} partOfDay={partOfDay} />
+          <TurfGrid turfs={data.turfs} date={date} partOfDay={partOfDay} />
           <Pagination page={data.page} totalPages={data.totalPages} onChange={(page) => update({ page: String(page) })} />
         </>
       )}
