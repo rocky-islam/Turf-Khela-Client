@@ -1,13 +1,13 @@
 const COLORS = {
-  Pending: 'bg-flood text-ink',
+  Pending: 'bg-willow text-ink',
   Paid: 'bg-[#dbe9ff] text-[#173f7a]',
-  Approved: 'bg-[#d5f0e0] text-[#0f5233]',
+  Approved: 'bg-lime text-ink',
   Completed: 'bg-ink text-white',
-  Cancelled: 'bg-line text-muted',
+  Cancelled: 'bg-chalk text-muted',
 };
 
 export default function StatusBadge({ status }) {
-  return <span className={`rounded px-2 py-0.5 text-sm font-semibold ${COLORS[status]}`}>{status}</span>;
+  return <span className={`inline-block rounded px-2.5 py-1 text-sm leading-tight font-semibold ${COLORS[status]}`}>{status}</span>;
 }
 
 const PAYMENT_LABELS = {
