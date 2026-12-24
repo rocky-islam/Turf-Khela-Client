@@ -18,24 +18,24 @@ function MyTurfs() {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="page-title">My turfs</h1>
+        <h1>My turfs</h1>
         <Link href="/dashboard/turfs/new" className="btn-primary">Add turf</Link>
       </div>
       <FormError error={remove.error} />
       {isPending && <Loading label="Loading turfs" />}
       {error && <ErrorBox error={error} onRetry={refetch} />}
       {data?.turfs.length === 0 && <Empty title="No turfs yet">Add your first turf to start getting bookings.</Empty>}
-      <ul className="mt-3 space-y-3">
+      <ul className="divide-y divide-line border-y border-line empty:hidden">
         {data?.turfs.map((turf) => (
-          <li key={turf._id} className="panel flex flex-wrap items-center gap-3 p-4">
-            <div className="mr-auto">
-              <Link href={`/turfs/${turf._id}`} className="narrow text-2xl hover:text-pitch">{turf.name}</Link>
+          <li key={turf._id} className="flex flex-wrap items-center gap-x-6 gap-y-1 py-4">
+            <div className="mr-auto min-w-0">
+              <Link href={`/turfs/${turf._id}`} className="text-lg font-semibold wrap-anywhere hover:text-pitch">{turf.name}</Link>
               <p className="text-muted">{turf.sport}, {turf.city}, {money(turf.pricePerHour)} per hour</p>
             </div>
-            <div className="flex gap-2">
-              <Link href={`/dashboard/turfs/${turf._id}/edit`} className="btn-outline" aria-label={`Edit ${turf.name}`}>Edit</Link>
+            <div className="flex gap-5">
+              <Link href={`/dashboard/turfs/${turf._id}/edit`} className="btn-quiet" aria-label={`Edit ${turf.name}`}>Edit</Link>
               <button
-                type="button" className="btn-danger" disabled={remove.isPending} aria-label={`Delete ${turf.name}`}
+                type="button" className="btn-quiet" disabled={remove.isPending} aria-label={`Delete ${turf.name}`}
                 onClick={() => window.confirm(`Delete ${turf.name}?`) && remove.mutate(turf._id)}
               >
                 Delete

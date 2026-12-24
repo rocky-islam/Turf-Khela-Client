@@ -9,7 +9,7 @@ import { FormError } from './States';
 function Field({ label, children }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-medium">{label}</span>
+      <span className="mb-1 block">{label}</span>
       {children}
     </label>
   );
@@ -55,7 +55,7 @@ export default function TurfForm({ turf }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="panel grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+    <form onSubmit={handleSubmit} className="grid max-w-2xl gap-x-4 gap-y-5 sm:grid-cols-2">
       <Field label="Turf name">
         <input name="name" required minLength={3} maxLength={80} defaultValue={turf?.name} className="field" />
       </Field>

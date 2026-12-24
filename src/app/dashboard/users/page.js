@@ -27,33 +27,36 @@ function Users() {
   if (error) return <ErrorBox error={error} onRetry={refetch} />;
   return (
     <>
-      <h1 className="page-title mb-6">Users</h1>
+      <h1 className="mb-6">Users</h1>
       <FormError error={change.error} />
-      <ul className="panel mt-3 divide-y divide-line">
+      {change.isSuccess && <p role="status" className="text-pitch">Saved. {change.data.user.name} is now {change.data.user.isBlocked ? 'blocked' : `an active ${change.data.user.role}`}.</p>}
+      <ul className="mt-3 divide-y divide-line border-y border-line">
         {data.users.map((user) => {
           const isMe = user._id === me.id;
           return (
-            <li key={user._id} className="flex flex-wrap items-center gap-3 p-4">
+            <li key={user._id} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4">
               <div className="mr-auto min-w-0">
                 <p className="font-semibold">
                   {user.name} {isMe && '(you)'}{' '}
-                  {user.isBlocked && <span className="rounded bg-foul px-2 py-1 text-sm text-white">Blocked</span>}
+                  {user.isBlocked && <span className="text-foul">Blocked</span>}
                 </p>
                 <p className="break-all text-muted">{user.email}</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-5">
                 <select
                   aria-label={`Role of ${user.name}`} className="field w-auto" value={user.role} disabled={isMe || change.isPending}
-                  onChange={(e) => change.mutate({ id: user._id, field: 'role', value: e.target.value })}
+                  onChange={(e) => window.confirm(`Change ${user.name} from ${user.role} to ${e.target.value}?`)
+                    && change.mutate({ id: user._id, field: 'role', value: e.target.value })}
                 >
                   <option value="player">Player</option>
                   <option value="owner">Owner</option>
                   <option value="admin">Admin</option>
                 </select>
                 <button
-                  type="button" className={user.isBlocked ? 'btn-outline' : 'btn-danger'} disabled={isMe || change.isPending}
+                  type="button" className="btn-quiet" disabled={isMe || change.isPending}
                   aria-label={`${user.isBlocked ? 'Unblock' : 'Block'} ${user.name}`}
-                  onClick={() => change.mutate({ id: user._id, field: 'isBlocked', value: !user.isBlocked })}
+                  onClick={() => window.confirm(`${user.isBlocked ? 'Unblock' : 'Block'} ${user.name}?`)
+                    && change.mutate({ id: user._id, field: 'isBlocked', value: !user.isBlocked })}
                 >
                   {user.isBlocked ? 'Unblock' : 'Block'}
                 </button>

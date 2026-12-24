@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { dateLabel, hourLabel, money, slotLabel } from '@/lib/format';
+import { dateLabel, hasStarted, money, slotLabel } from '@/lib/format';
 import SlotPicker from './SlotPicker';
-import BookingProgress from './BookingProgress';
 import StatusBadge, { paymentLabel } from './StatusBadge';
 import { FormError } from './States';
 
@@ -44,30 +44,30 @@ export default function BookingCard({ booking, role }) {
   const busy = action.isPending;
 
   return (
-    <li className="panel p-4 sm:p-5">
-      <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
-        <p aria-hidden="true" className={`narrow w-20 rounded-md py-3 text-center text-3xl ${status === 'Cancelled' ? 'bg-chalk text-muted' : 'bg-ink text-white'}`}>
-          {hourLabel(booking.hour)}
-        </p>
-        <div className="mr-auto min-w-0 flex-1 basis-48">
-          <h2 className="text-2xl">{booking.turfName}</h2>
-          <p className="mt-1">{dateLabel(booking.date)}, {slotLabel(booking.hour)}</p>
+    <li className="py-5">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
+        <div className="min-w-0">
+          <h2 className="text-lg leading-snug">{dateLabel(booking.date)}, {slotLabel(booking.hour)}</h2>
+          <p>
+            <Link href={`/turfs/${booking.turf}`} className="wrap-anywhere underline decoration-line underline-offset-4 hover:text-pitch">{booking.turfName}</Link>
+          </p>
           {!isPlayer && booking.player && (
-            <p className="break-all text-muted">{booking.player.name} ({booking.player.email})</p>
+            <p className="wrap-anywhere text-muted">{booking.player.name}, {booking.player.email}</p>
           )}
         </div>
-        <div className="sm:text-right">
+        <div className="max-sm:w-full sm:text-right">
           <StatusBadge status={status} />
-          <p className="mt-1">{money(booking.amount)}, {paymentLabel(booking.paymentStatus)}</p>
+          <p className="text-muted">{money(booking.amount)}, {paymentLabel(booking.paymentStatus)}</p>
         </div>
       </div>
+      {isPlayer && status === 'Approved' && !hasStarted(booking) && (
+        <p className="mt-2 text-muted">Your game is confirmed. An approved booking can no longer be moved or cancelled.</p>
+      )}
 
-      <BookingProgress status={status} />
-
-      <div className="mt-4 flex flex-wrap gap-2 empty:hidden">
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 empty:hidden">
         {isPlayer && status === 'Pending' && (
           <button
-            type="button" className="btn-lime" disabled={busy}
+            type="button" className="btn-primary" disabled={busy}
             onClick={() => action.mutate({ url: '/payments/checkout', method: 'POST', body: { bookingId: booking._id } })}
           >
             Pay now
@@ -75,22 +75,22 @@ export default function BookingCard({ booking, role }) {
         )}
         {isPlayer && ['Pending', 'Paid'].includes(status) && (
           <>
-            <button type="button" className="btn-outline" onClick={() => setIsMoving(!isMoving)} aria-expanded={isMoving}>
+            <button type="button" className="btn-quiet" onClick={() => setIsMoving(!isMoving)} aria-expanded={isMoving}>
               Change time
             </button>
-            <button type="button" className="btn-danger" disabled={busy} onClick={cancel}>Cancel booking</button>
+            <button type="button" className="btn-quiet" disabled={busy} onClick={cancel}>Cancel booking</button>
           </>
         )}
         {isPlayer && status === 'Cancelled' && booking.paymentStatus === 'unpaid' && (
-          <button type="button" className="btn-danger" disabled={busy} onClick={remove}>Delete</button>
+          <button type="button" className="btn-quiet" disabled={busy} onClick={remove}>Delete</button>
         )}
         {isOwner && status === 'Paid' && (
           <>
             <button type="button" className="btn-primary" disabled={busy} onClick={() => setStatus('Approved')}>Approve</button>
-            <button type="button" className="btn-danger" disabled={busy} onClick={cancel}>Decline and refund</button>
+            <button type="button" className="btn-quiet" disabled={busy} onClick={cancel}>Decline and refund</button>
           </>
         )}
-        {isOwner && status === 'Approved' && (
+        {isOwner && status === 'Approved' && hasStarted(booking) && (
           <button type="button" className="btn-primary" disabled={busy} onClick={() => setStatus('Completed')}>
             Mark as completed
           </button>
@@ -98,7 +98,7 @@ export default function BookingCard({ booking, role }) {
       </div>
 
       {isMoving && (
-        <div className="mt-4 max-w-xl border-t border-line pt-4">
+        <div className="mt-4 max-w-xl">
           <SlotPicker turfId={booking.turf} date={date} hour={hour} onDateChange={setDate} onHourChange={setHour} />
           <button
             type="button" className="btn-primary mt-4" disabled={hour === null || busy}
