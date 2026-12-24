@@ -29,7 +29,7 @@ export default function SlotPicker({ turfId, date, hour, onDateChange, onHourCha
 
   return (
     <div>
-      <div role="group" aria-label="Date" className="grid grid-cols-7 gap-1.5">
+      <div role="group" aria-label="Date" className="grid grid-cols-7 gap-1.5 sm:gap-2">
         {week.map((value) => {
           const [weekday, day] = dayParts(value);
           return (
@@ -60,8 +60,8 @@ export default function SlotPicker({ turfId, date, hour, onDateChange, onHourCha
           if (hours.length === 0) return null;
           return (
             <div key={label} role="group" aria-label={label}>
-              <p className="mb-2 text-sm text-muted">{label}</p>
-              <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
+              <p className="mb-2 font-semibold">{label}</p>
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-8">
                 {hours.map((slot) => (
                   <button
                     key={slot.hour} type="button" disabled={!slot.available}

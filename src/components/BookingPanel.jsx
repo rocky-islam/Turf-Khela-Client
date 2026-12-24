@@ -53,16 +53,16 @@ export default function BookingPanel({ turf }) {
   const thisPage = isFree ? `/turfs/${turf._id}?date=${date}&hour=${hour}` : `/turfs/${turf._id}`;
 
   return (
-    <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
+    <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_22rem] xl:gap-x-20 xl:grid-cols-[minmax(0,1fr)_26rem]">
       <SlotPicker turfId={turf._id} date={date} hour={hour} onDateChange={setDate} onHourChange={chooseHour} />
 
       {/* Always on the screen: at the side on wide screens, at the bottom on phones */}
       <section
         aria-label="Your booking"
-        className="sticky bottom-0 -mx-4 mt-6 flex flex-wrap items-center gap-3 border-t border-line bg-white p-4 lg:top-8 lg:bottom-auto lg:mx-0 lg:mt-0 lg:flex-col lg:items-stretch lg:self-start lg:rounded-lg lg:border lg:p-5"
+        className="sticky bottom-0 z-10 -mx-4 mt-6 flex flex-wrap items-center gap-3 border-t border-line bg-white p-4 lg:top-8 lg:bottom-auto lg:mx-0 sm:-mx-6 sm:px-6 lg:mt-0 lg:flex-col lg:items-stretch lg:self-start lg:rounded-2xl lg:border-2 lg:border-ink lg:p-7"
       >
         <div className="flex-1" aria-live="polite">
-          <p className="text-xl font-semibold">{money(turf.pricePerHour)}</p>
+          <p><strong className="text-2xl lg:text-4xl">{money(turf.pricePerHour)}</strong> <span className="text-muted max-sm:sr-only">for one hour</span></p>
           {isFree && !isPaying && <p>{dateLabel(date)}<br />{slotLabel(hour)}</p>}
           {isPaying && <p>Taking you to the payment page</p>}
           {!isFree && !isTaken && !isPaying && <p className="text-muted">Choose a free hour</p>}
