@@ -1,43 +1,51 @@
 @import 'tailwindcss';
 
+/* The colours come from the logo. Lime has one meaning: this hour is free, or book it. */
 @theme inline {
-  --color-ink: #10241c;
-  --color-pitch: #1b7048;
-  --color-chalk: #f3f7f4;
-  --color-line: #d3dfd8;
-  --color-muted: #52665c;
-  --color-flood: #ffd23f;
+  --color-ink: #0b2a22;
+  --color-pitch: #14693a;
+  --color-chalk: #eff4f0;
+  --color-line: #cfdcd4;
+  --color-muted: #4c6158;
+  --color-lime: #5be83f;
+  --color-willow: #eccb95;
   --color-foul: #b3261e;
-  --font-sans: var(--font-barlow);
-  --font-display: var(--font-barlow-condensed);
+  --font-sans: var(--font-anek);
+}
+
+/* Anek Bangla can change its width: 75% is narrow like a team shirt, 100% is for reading */
+@utility narrow {
+  font-stretch: 75%;
+  font-weight: 700;
+  line-height: 1;
 }
 
 @layer base {
   body {
-    @apply bg-chalk text-ink font-sans;
+    @apply bg-white text-ink font-sans;
   }
   h1, h2, h3 {
-    @apply font-display font-semibold text-balance;
+    @apply narrow text-balance;
   }
   button:not(:disabled), select {
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--color-flood);
+    outline: 3px solid var(--color-lime);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--color-ink);
   }
 }
 
 @layer components {
-  .btn, .btn-primary, .btn-flood, .btn-outline, .btn-danger {
+  .btn-primary, .btn-lime, .btn-outline, .btn-danger {
     @apply inline-flex min-h-11 items-center justify-center rounded-md px-5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
     @apply bg-pitch text-white hover:bg-ink;
   }
-  .btn-flood {
-    @apply bg-flood text-ink hover:bg-white;
+  .btn-lime {
+    @apply bg-lime text-ink hover:bg-ink hover:text-white;
   }
   .btn-outline {
     @apply border border-line bg-white text-ink hover:border-ink;
@@ -46,9 +54,22 @@
     @apply border border-foul/40 bg-white text-foul hover:border-foul;
   }
   .field {
-    @apply min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-ink;
+    @apply min-h-11 w-full rounded-md border border-muted/60 bg-white px-3 py-2 text-ink;
   }
   .panel {
     @apply rounded-lg border border-line bg-white;
+  }
+  .page-title {
+    @apply text-4xl sm:text-5xl;
+  }
+  /* One hour on a slot board, on the home page and on the turf page */
+  .slot {
+    @apply narrow flex min-h-11 items-center justify-center rounded-md text-xl tabular-nums transition-colors;
+  }
+  .slot-free {
+    @apply bg-lime text-ink hover:bg-white;
+  }
+  .slot-taken {
+    @apply font-normal text-white/60 line-through;
   }
 }

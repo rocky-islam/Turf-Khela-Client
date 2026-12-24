@@ -1,13 +1,11 @@
 import Link from 'next/link';
-import { Barlow, Barlow_Condensed } from 'next/font/google';
+import { Anek_Bangla } from 'next/font/google';
 import Providers from '@/components/Providers';
 import Navbar from '@/components/Navbar';
 import './globals.css';
 
-const barlow = Barlow({ variable: '--font-barlow', subsets: ['latin'], weight: ['400', '500', '600'] });
-const barlowCondensed = Barlow_Condensed({
-  variable: '--font-barlow-condensed', subsets: ['latin'], weight: ['400', '600', '700'],
-});
+// One font family for everything. It was drawn for Bangla and Latin, so it has a real ৳ sign.
+const anek = Anek_Bangla({ variable: '--font-anek', subsets: ['latin', 'bengali'], axes: ['wdth'] });
 
 export const metadata = {
   title: { default: 'TurfKhela: book a turf by the hour', template: '%s | TurfKhela' },
@@ -16,14 +14,17 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${barlow.variable} ${barlowCondensed.variable} antialiased`}>
+    <html lang="en" className={`${anek.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
         <Providers>
           <Navbar />
           <main className="flex-1">{children}</main>
-          <footer className="border-t border-line px-4 py-6 text-center text-muted">
-            TurfKhela. All times are in Bangladesh time.{' '}
-            <Link href="/privacy" className="underline">Privacy policy</Link>
+          <footer className="bg-ink text-white">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-6">
+              <p className="mr-auto">TurfKhela. All times are in Bangladesh time.</p>
+              <Link href="/turfs" className="py-2 underline underline-offset-4">Turfs</Link>
+              <Link href="/privacy" className="py-2 underline underline-offset-4">Privacy policy</Link>
+            </div>
           </footer>
         </Providers>
       </body>
