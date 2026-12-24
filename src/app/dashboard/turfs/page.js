@@ -18,7 +18,7 @@ function MyTurfs() {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl">My turfs</h1>
+        <h1 className="page-title">My turfs</h1>
         <Link href="/dashboard/turfs/new" className="btn-primary">Add turf</Link>
       </div>
       <FormError error={remove.error} />
@@ -29,16 +29,18 @@ function MyTurfs() {
         {data?.turfs.map((turf) => (
           <li key={turf._id} className="panel flex flex-wrap items-center gap-3 p-4">
             <div className="mr-auto">
-              <Link href={`/turfs/${turf._id}`} className="font-display text-2xl font-semibold hover:text-pitch">{turf.name}</Link>
+              <Link href={`/turfs/${turf._id}`} className="narrow text-2xl hover:text-pitch">{turf.name}</Link>
               <p className="text-muted">{turf.sport}, {turf.city}, {money(turf.pricePerHour)} per hour</p>
             </div>
-            <Link href={`/dashboard/turfs/${turf._id}/edit`} className="btn-outline" aria-label={`Edit ${turf.name}`}>Edit</Link>
-            <button
-              type="button" className="btn-danger" disabled={remove.isPending} aria-label={`Delete ${turf.name}`}
-              onClick={() => window.confirm(`Delete ${turf.name}?`) && remove.mutate(turf._id)}
-            >
-              Delete
-            </button>
+            <div className="flex gap-2">
+              <Link href={`/dashboard/turfs/${turf._id}/edit`} className="btn-outline" aria-label={`Edit ${turf.name}`}>Edit</Link>
+              <button
+                type="button" className="btn-danger" disabled={remove.isPending} aria-label={`Delete ${turf.name}`}
+                onClick={() => window.confirm(`Delete ${turf.name}?`) && remove.mutate(turf._id)}
+              >
+                Delete
+              </button>
+            </div>
           </li>
         ))}
       </ul>

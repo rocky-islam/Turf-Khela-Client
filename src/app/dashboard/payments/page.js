@@ -21,16 +21,16 @@ function Payments() {
   if (error) return <ErrorBox error={error} onRetry={refetch} />;
   return (
     <>
-      <h1 className="mb-6 text-4xl">Payments</h1>
+      <h1 className="page-title mb-6">Payments</h1>
       {data.payments.length === 0 ? (
         <Empty title="No payments yet">Payments show up here after a player pays.</Empty>
       ) : (
         <div className="panel overflow-x-auto" tabIndex={0} role="region" aria-label="Payments table">
           <table className="w-full min-w-[640px] text-left">
-            <thead className="border-b border-line text-muted">
+            <thead className="bg-chalk">
               <tr>
                 {['Paid on', 'Player', 'Turf', 'Amount', 'Payment'].map((title) => (
-                  <th key={title} scope="col" className="p-3 font-medium">{title}</th>
+                  <th key={title} scope="col" className="p-3 font-semibold">{title}</th>
                 ))}
               </tr>
             </thead>

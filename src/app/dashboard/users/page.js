@@ -27,7 +27,7 @@ function Users() {
   if (error) return <ErrorBox error={error} onRetry={refetch} />;
   return (
     <>
-      <h1 className="mb-6 text-4xl">Users</h1>
+      <h1 className="page-title mb-6">Users</h1>
       <FormError error={change.error} />
       <ul className="panel mt-3 divide-y divide-line">
         {data.users.map((user) => {
@@ -37,25 +37,27 @@ function Users() {
               <div className="mr-auto min-w-0">
                 <p className="font-semibold">
                   {user.name} {isMe && '(you)'}{' '}
-                  {user.isBlocked && <span className="rounded bg-foul px-2 py-0.5 text-sm text-white">Blocked</span>}
+                  {user.isBlocked && <span className="rounded bg-foul px-2 py-1 text-sm text-white">Blocked</span>}
                 </p>
                 <p className="break-all text-muted">{user.email}</p>
               </div>
-              <select
-                aria-label={`Role of ${user.name}`} className="field w-auto" value={user.role} disabled={isMe || change.isPending}
-                onChange={(e) => change.mutate({ id: user._id, field: 'role', value: e.target.value })}
-              >
-                <option value="player">Player</option>
-                <option value="owner">Owner</option>
-                <option value="admin">Admin</option>
-              </select>
-              <button
-                type="button" className={user.isBlocked ? 'btn-outline' : 'btn-danger'} disabled={isMe || change.isPending}
-                aria-label={`${user.isBlocked ? 'Unblock' : 'Block'} ${user.name}`}
-                onClick={() => change.mutate({ id: user._id, field: 'isBlocked', value: !user.isBlocked })}
-              >
-                {user.isBlocked ? 'Unblock' : 'Block'}
-              </button>
+              <div className="flex gap-2">
+                <select
+                  aria-label={`Role of ${user.name}`} className="field w-auto" value={user.role} disabled={isMe || change.isPending}
+                  onChange={(e) => change.mutate({ id: user._id, field: 'role', value: e.target.value })}
+                >
+                  <option value="player">Player</option>
+                  <option value="owner">Owner</option>
+                  <option value="admin">Admin</option>
+                </select>
+                <button
+                  type="button" className={user.isBlocked ? 'btn-outline' : 'btn-danger'} disabled={isMe || change.isPending}
+                  aria-label={`${user.isBlocked ? 'Unblock' : 'Block'} ${user.name}`}
+                  onClick={() => change.mutate({ id: user._id, field: 'isBlocked', value: !user.isBlocked })}
+                >
+                  {user.isBlocked ? 'Unblock' : 'Block'}
+                </button>
+              </div>
             </li>
           );
         })}

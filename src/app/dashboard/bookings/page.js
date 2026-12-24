@@ -22,7 +22,7 @@ export default function BookingsPage() {
 
   return (
     <>
-      <h1 className="mb-6 text-4xl">{TITLES[user.role]}</h1>
+      <h1 className="page-title mb-6">{TITLES[user.role]}</h1>
       {isPending && <Loading label="Loading bookings" />}
       {error && <ErrorBox error={error} onRetry={refetch} />}
       {data?.bookings.length === 0 && (
