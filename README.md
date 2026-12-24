@@ -2,9 +2,9 @@
 
 Book a football, cricket or badminton turf by the hour. This is the Next.js frontend. The API is in the server repo.
 
-- **Live site:** TODO
-- **Live server:** TODO
-- **Server repo:** TODO
+- **Live site:** https://turf-khela.vercel.app
+- **Live server:** https://turf-khela-server.vercel.app
+- **Server repo:** https://github.com/rocky-islam/Turf-Khela-Server
 - **Admin login:** TODO
 
 ## The problem
