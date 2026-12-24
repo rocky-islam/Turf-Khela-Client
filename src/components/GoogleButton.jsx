@@ -26,7 +26,7 @@ export default function GoogleButton({ onCredential }) {
 
   if (!CLIENT_ID) return null;
   return (
-    <div className="mt-6 border-t border-line pt-6">
+    <div className="mt-4">
       <Script src="https://accounts.google.com/gsi/client" onReady={() => setIsReady(true)} />
       <div ref={buttonRef} className="flex min-h-11 justify-center" />
     </div>
