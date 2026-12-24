@@ -14,7 +14,7 @@ export default function FeaturedTurfs() {
   if (error) return <ErrorBox error={error} onRetry={refetch} />;
   if (data.turfs.length === 0) return <Empty title="No turfs yet">Own a turf? Sign up and list it first.</Empty>;
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {data.turfs.map((turf) => <TurfCard key={turf._id} turf={turf} />)}
     </div>
   );

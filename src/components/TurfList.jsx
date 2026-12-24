@@ -39,7 +39,7 @@ export default function TurfList() {
 
   return (
     <>
-      <div className="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-[1fr_auto_auto_auto]">
+      <div className="mt-6 grid gap-3 rounded-lg bg-chalk p-3 sm:grid-cols-3 sm:p-4 lg:grid-cols-[1fr_auto_auto_auto]">
         <form onSubmit={handleSearch} className="flex gap-2 sm:col-span-3 lg:col-span-1">
           <input
             key={value('search')} name="search" type="search" defaultValue={value('search')} maxLength={80}
@@ -67,7 +67,7 @@ export default function TurfList() {
         {error && <ErrorBox error={error} onRetry={refetch} />}
         {data && !error && (
           <>
-            <p className="mb-4 text-muted" aria-live="polite">
+            <p className="mb-5 text-muted" aria-live="polite">
               {data.total} {data.total === 1 ? 'turf' : 'turfs'} found
             </p>
             {data.turfs.length === 0 ? (
@@ -75,7 +75,7 @@ export default function TurfList() {
                 <button type="button" className="btn-outline mt-2" onClick={() => router.push('/turfs')}>Clear filters</button>
               </Empty>
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 {data.turfs.map((turf) => <TurfCard key={turf._id} turf={turf} />)}
               </div>
             )}
