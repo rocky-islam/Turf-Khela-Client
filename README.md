@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# TurfKhela (client)
 
-## Getting Started
+Book a football, cricket or badminton turf by the hour. This is the Next.js frontend. The API is in the server repo.
 
-First, run the development server:
+- **Live site:** TODO
+- **Live server:** TODO
+- **Server repo:** TODO
+- **Admin login:** TODO
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## The problem
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Turfs are usually booked by phone. Players cannot see which hours are free, and the same hour sometimes gets sold to two teams. TurfKhela shows the free hours, takes the payment online, and never gives one slot to two people.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Roles
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Role | Can do |
+|---|---|
+| Player | Search turfs, book and pay for an hour, change the time, cancel, see booking history |
+| Owner | Add, edit and delete own turfs, approve or decline paid bookings, mark games as completed |
+| Admin | See all users, change roles, block users, see all bookings and payments |
 
-## Learn More
+## Features
 
-To learn more about Next.js, take a look at the following resources:
+- Email and password login, plus Google login
+- A separate menu, data and stats overview for each role
+- Search, filter, sort and pagination done by the server, with the filters kept in the URL
+- Live slot board for every turf and date
+- Stripe Checkout in test mode, checked on the server before a booking counts as paid
+- Refund when a paid booking is declined or cancelled
+- Private pages that send you back to the page you wanted after login
+- Loading, empty and error states, and a layout for mobile, tablet and desktop
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Booking status:** Pending → Paid → Approved → Completed, or Cancelled.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tech stack
 
-## Deploy on Vercel
+Next.js (App Router), React, Tailwind CSS, TanStack Query. Server: Node.js, Express, MongoDB with Mongoose, JWT, Stripe.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Where the token is stored, and why
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The JWT is in an **httpOnly cookie**, not in localStorage. JavaScript cannot read an httpOnly cookie, so a script injected into the page cannot steal the token. The cookie is also `SameSite=Lax`, so other websites cannot send POST requests with it, and `Secure` on the live site.
+
+## A design decision: the /api proxy
+
+The client and the server are on different domains. A cookie set by the server's domain would be a third-party cookie, and some browsers block those. So the browser only calls `/api/...` on the client's own domain, and Next.js passes the call to Express (see `rewrites` in `next.config.mjs`). The cookie then belongs to our own site. The cost is one extra network hop for each request.
+
+## Run it locally
+
+1. Start the server first (see its README).
+2. `npm install`
+3. Copy `.env.example` to `.env.local` and fill it in.
+4. `npm run dev`, then open http://localhost:3000
+
+To test a payment, use Stripe's test card `4242 4242 4242 4242` with any future date and any CVC.
