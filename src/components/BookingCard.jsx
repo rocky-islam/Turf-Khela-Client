@@ -57,7 +57,7 @@ export default function BookingCard({ booking, role }) {
         </div>
         <div className="max-sm:w-full sm:text-right">
           <StatusBadge status={status} />
-          <p className="text-muted">{money(booking.amount)}, {paymentLabel(booking.paymentStatus)}</p>
+          <p className="mt-1 text-muted">{money(booking.amount)}, {paymentLabel(booking.paymentStatus)}</p>
         </div>
       </div>
       {isPlayer && status === 'Approved' && !hasStarted(booking) && (

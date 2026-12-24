@@ -3,32 +3,43 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import Icon from './Icon';
 
 const MENUS = {
-  player: [['/dashboard', 'Overview'], ['/dashboard/bookings', 'Bookings']],
-  owner: [['/dashboard', 'Overview'], ['/dashboard/turfs', 'My turfs'], ['/dashboard/bookings', 'Bookings']],
+  player: [['/dashboard', 'Overview', 'home'], ['/dashboard/bookings', 'My bookings', 'calendar']],
+  owner: [
+    ['/dashboard', 'Overview', 'home'], ['/dashboard/turfs', 'My turfs', 'field'],
+    ['/dashboard/bookings', 'Bookings', 'calendar'],
+  ],
   admin: [
-    ['/dashboard', 'Overview'], ['/dashboard/users', 'Users'],
-    ['/dashboard/bookings', 'Bookings'], ['/dashboard/payments', 'Payments'],
+    ['/dashboard', 'Overview', 'home'], ['/dashboard/users', 'Users', 'users'],
+    ['/dashboard/bookings', 'Bookings', 'calendar'], ['/dashboard/payments', 'Payments', 'card'],
   ],
 };
 
+// A column at the side on wide screens, a scrolling row on phones
 export default function DashboardMenu() {
   const { user } = useAuth();
   const pathname = usePathname();
   return (
-    <nav aria-label="Dashboard" className="-mx-4 flex gap-5 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:gap-8 sm:px-0">
-      {MENUS[user.role].map(([href, label]) => {
-        const isActive = href === '/dashboard' ? pathname === href : pathname.startsWith(href);
-        return (
-          <Link
-            key={href} href={href} aria-current={isActive ? 'page' : undefined}
-            className="-mb-px flex min-h-12 shrink-0 items-center border-b-2 border-transparent text-muted hover:text-ink aria-[current=page]:border-pitch aria-[current=page]:text-ink"
-          >
-            {label}
-          </Link>
-        );
-      })}
-    </nav>
+    <aside className="min-w-0 rounded-2xl bg-ink p-3 text-white lg:sticky lg:top-6 lg:p-5">
+      <div className="hidden border-b border-white/15 px-2 pb-5 lg:block">
+        <p className="text-lg font-semibold wrap-anywhere">{user.name}</p>
+        <p className="text-sm wrap-anywhere text-white/75">{user.email}</p>
+      </div>
+      <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto lg:mt-4 lg:flex-col">
+        {MENUS[user.role].map(([href, label, icon]) => {
+          const isActive = href === '/dashboard' ? pathname === href : pathname.startsWith(href);
+          return (
+            <Link
+              key={href} href={href} aria-current={isActive ? 'page' : undefined}
+              className="flex min-h-12 shrink-0 items-center gap-3 rounded-lg px-3 font-medium -outline-offset-3 hover:bg-white/10 aria-[current=page]:bg-lime aria-[current=page]:text-ink"
+            >
+              <Icon name={icon} className="size-5 max-sm:hidden" />{label}
+            </Link>
+          );
+        })}
+      </nav>
+    </aside>
   );
 }

@@ -21,11 +21,11 @@ function Payments() {
   if (error) return <ErrorBox error={error} onRetry={refetch} />;
   return (
     <>
-      <h1 className="mb-6">Payments</h1>
+      <h1 className="mb-6 text-3xl sm:text-4xl">Payments</h1>
       {data.payments.length === 0 ? (
         <Empty title="No payments yet">Payments show up here after a player pays.</Empty>
       ) : (
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="card divide-y divide-line px-4 sm:px-6">
           {data.payments.map((payment) => (
             <li key={payment._id} className="flex justify-between gap-6 py-4">
               <div className="min-w-0">

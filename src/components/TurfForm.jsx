@@ -55,7 +55,7 @@ export default function TurfForm({ turf }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid max-w-2xl gap-x-4 gap-y-5 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} className="card grid max-w-4xl gap-x-4 p-5 sm:p-8 gap-y-5 sm:grid-cols-2">
       <Field label="Turf name">
         <input name="name" required minLength={3} maxLength={80} defaultValue={turf?.name} className="field" />
       </Field>

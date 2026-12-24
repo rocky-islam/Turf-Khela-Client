@@ -18,14 +18,14 @@ function MyTurfs() {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1>My turfs</h1>
+        <h1 className="text-3xl sm:text-4xl">My turfs</h1>
         <Link href="/dashboard/turfs/new" className="btn-primary">Add turf</Link>
       </div>
       <FormError error={remove.error} />
       {isPending && <Loading label="Loading turfs" />}
       {error && <ErrorBox error={error} onRetry={refetch} />}
       {data?.turfs.length === 0 && <Empty title="No turfs yet">Add your first turf to start getting bookings.</Empty>}
-      <ul className="divide-y divide-line border-y border-line empty:hidden">
+      <ul className="card divide-y divide-line px-4 sm:px-6 empty:hidden">
         {data?.turfs.map((turf) => (
           <li key={turf._id} className="flex flex-wrap items-center gap-x-6 gap-y-1 py-4">
             <div className="mr-auto min-w-0">

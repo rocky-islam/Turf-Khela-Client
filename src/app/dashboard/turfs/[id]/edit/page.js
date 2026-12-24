@@ -17,7 +17,7 @@ function EditTurf() {
   if (error) return <ErrorBox error={error} onRetry={refetch} />;
   return (
     <>
-      <h1 className="mb-6">Edit {data.turf.name}</h1>
+      <h1 className="mb-6 text-3xl sm:text-4xl">Edit {data.turf.name}</h1>
       <TurfForm turf={data.turf} />
     </>
   );

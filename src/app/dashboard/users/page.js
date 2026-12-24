@@ -27,10 +27,10 @@ function Users() {
   if (error) return <ErrorBox error={error} onRetry={refetch} />;
   return (
     <>
-      <h1 className="mb-6">Users</h1>
+      <h1 className="mb-6 text-3xl sm:text-4xl">Users</h1>
       <FormError error={change.error} />
       {change.isSuccess && <p role="status" className="text-pitch">Saved. {change.data.user.name} is now {change.data.user.isBlocked ? 'blocked' : `an active ${change.data.user.role}`}.</p>}
-      <ul className="mt-3 divide-y divide-line border-y border-line">
+      <ul className="mt-3 card divide-y divide-line px-4 sm:px-6">
         {data.users.map((user) => {
           const isMe = user._id === me.id;
           return (
