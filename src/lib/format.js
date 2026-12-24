@@ -22,3 +22,13 @@ export const todayInDhaka = () =>
 // Only paths inside our own site. "//evil.com" would leave it.
 export const safePath = (path) =>
   path && /^\/(?![/\\])/.test(path) ? path : '/dashboard';
+
+// ('2026-01-31', 1) -> '2026-02-01'
+export function addDays(date, days) {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next.toISOString().slice(0, 10);
+}
+
+// The hour on the clock in Bangladesh right now: 0 to 23
+export const hourNowInDhaka = () => new Date(Date.now() + 6 * 60 * 60 * 1000).getUTCHours();
