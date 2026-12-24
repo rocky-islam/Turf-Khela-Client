@@ -34,8 +34,8 @@ export default function AuthForm({ mode }) {
   const otherLink = redirect ? `${otherPage}?redirect=${encodeURIComponent(redirect)}` : otherPage;
 
   return (
-    <div className="panel mx-auto my-12 w-full max-w-md p-6 sm:p-8">
-      <h1 className="text-4xl">{isRegister ? 'Create your account' : 'Log in'}</h1>
+    <div className="mx-auto w-full max-w-md px-4 py-12 lg:py-20">
+      <h1 className="page-title">{isRegister ? 'Create your account' : 'Log in'}</h1>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         {isRegister && (
           <label className="block">
@@ -62,7 +62,7 @@ export default function AuthForm({ mode }) {
             <legend className="mb-1 font-medium">I want to</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {[['player', 'Book turfs'], ['owner', 'List my turf']].map(([value, label]) => (
-                <label key={value} className="flex min-h-11 items-center gap-2 rounded-md border border-line px-3 has-checked:border-pitch has-checked:bg-chalk">
+                <label key={value} className="flex min-h-11 items-center gap-2 rounded-md border border-line px-3 has-checked:border-ink has-checked:bg-chalk">
                   <input type="radio" name="role" value={value} defaultChecked={value === 'player'} className="accent-pitch" />
                   {label}
                 </label>
