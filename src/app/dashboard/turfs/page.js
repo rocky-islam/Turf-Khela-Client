@@ -1,0 +1,51 @@
+'use client';
+
+import Link from 'next/link';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
+import { money } from '@/lib/format';
+import PrivateRoute from '@/components/PrivateRoute';
+import { Empty, ErrorBox, FormError, Loading } from '@/components/States';
+
+function MyTurfs() {
+  const queryClient = useQueryClient();
+  const { data, isPending, error, refetch } = useQuery({ queryKey: ['my-turfs'], queryFn: () => api('/turfs/mine') });
+  const remove = useMutation({
+    mutationFn: (id) => api(`/turfs/${id}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+
+  return (
+    <>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-4xl">My turfs</h1>
+        <Link href="/dashboard/turfs/new" className="btn-primary">Add turf</Link>
+      </div>
+      <FormError error={remove.error} />
+      {isPending && <Loading label="Loading turfs" />}
+      {error && <ErrorBox error={error} onRetry={refetch} />}
+      {data?.turfs.length === 0 && <Empty title="No turfs yet">Add your first turf to start getting bookings.</Empty>}
+      <ul className="mt-3 space-y-3">
+        {data?.turfs.map((turf) => (
+          <li key={turf._id} className="panel flex flex-wrap items-center gap-3 p-4">
+            <div className="mr-auto">
+              <Link href={`/turfs/${turf._id}`} className="font-display text-2xl font-semibold hover:text-pitch">{turf.name}</Link>
+              <p className="text-muted">{turf.sport}, {turf.city}, {money(turf.pricePerHour)} per hour</p>
+            </div>
+            <Link href={`/dashboard/turfs/${turf._id}/edit`} className="btn-outline" aria-label={`Edit ${turf.name}`}>Edit</Link>
+            <button
+              type="button" className="btn-danger" disabled={remove.isPending} aria-label={`Delete ${turf.name}`}
+              onClick={() => window.confirm(`Delete ${turf.name}?`) && remove.mutate(turf._id)}
+            >
+              Delete
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export default function MyTurfsPage() {
+  return <PrivateRoute roles={['owner']}><MyTurfs /></PrivateRoute>;
+}
