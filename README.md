@@ -5,7 +5,8 @@ Book a football, cricket or badminton turf by the hour. This is the Next.js fron
 - **Live site:** https://turf-khela.vercel.app
 - **Live server:** https://turf-khela-server.vercel.app
 - **Server repo:** https://github.com/rocky-islam/Turf-Khela-Server
-- **Admin login:** TODO
+- **Admin login:** `admin@turfkhela.test` / `turf-fdb2c629`
+- **Owner and player logins:** `owner@turfkhela.test` and `player@turfkhela.test`, same password (demo data only)
 
 ## The problem
 
