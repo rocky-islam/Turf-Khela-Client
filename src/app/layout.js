@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { Anek_Bangla } from 'next/font/google';
 import Providers from '@/components/Providers';
 import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 import './globals.css';
 
 // One font family for everything. It was drawn for Bangla and Latin, so it has a real ৳ sign.
@@ -19,12 +19,7 @@ export default function RootLayout({ children }) {
         <Providers>
           <Navbar />
           <main className="flex-1">{children}</main>
-          <footer className="border-t border-line text-sm text-muted">
-            <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-6">
-              <p className="mr-auto">TurfKhela. All times are in Bangladesh time.</p>
-              <Link href="/privacy" className="py-2 hover:text-ink">Privacy policy</Link>
-            </div>
-          </footer>
+          <Footer />
         </Providers>
       </body>
     </html>

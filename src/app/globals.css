@@ -1,13 +1,23 @@
 @import 'tailwindcss';
 
-/* White page, dark text, and one green. Green means: press this, or this is your choice. */
+/*
+  The colours come from the logo, in a 60 / 30 / 10 mix:
+  60% white and mist (pages), 30% ink (hero, bands, footer), 10% lime (the thing to press).
+*/
 @theme inline {
   --color-ink: #0b2a22;
+  --color-moss: #164438;
   --color-pitch: #14693a;
-  --color-line: #dde5e0;
-  --color-muted: #56685f;
+  --color-mist: #f3f7f4;
+  --color-line: #d8e2dc;
+  --color-muted: #50645b;
+  --color-lime: #5be83f;
   --color-foul: #b3261e;
   --font-sans: var(--font-anek);
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10;
 }
 
 @layer base {
@@ -15,50 +25,71 @@
     @apply bg-white text-ink font-sans;
   }
   h1, h2, h3 {
-    @apply font-semibold text-balance;
+    @apply font-bold text-balance;
   }
   h1 {
-    @apply text-3xl;
+    @apply text-4xl leading-tight sm:text-5xl;
   }
   h2 {
-    @apply text-xl;
+    @apply text-3xl leading-tight sm:text-4xl;
   }
-  button:not(:disabled), select {
+  h3 {
+    @apply text-xl leading-snug;
+  }
+  button:not(:disabled), select, summary {
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-pitch);
+    outline: 3px solid var(--color-pitch);
     outline-offset: 2px;
+  }
+  .bg-ink :focus-visible {
+    outline-color: var(--color-lime);
   }
 }
 
 @layer components {
-  .btn-primary, .btn-outline, .btn-quiet {
-    @apply inline-flex min-h-11 items-center justify-center rounded-lg font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+  .btn-primary, .btn-outline, .btn-light, .btn-quiet {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-primary {
-    @apply bg-pitch px-5 text-white hover:bg-ink;
+    @apply bg-lime px-6 text-ink hover:not-disabled:bg-ink hover:not-disabled:text-white;
+  }
+  .bg-ink .btn-primary {
+    @apply hover:not-disabled:bg-white hover:not-disabled:text-ink;
   }
   .btn-outline {
-    @apply border border-line px-5 hover:border-ink;
+    @apply border border-ink/25 bg-white px-6 text-ink hover:border-ink;
+  }
+  .btn-light {
+    @apply border border-white/40 px-6 text-white hover:border-white hover:bg-white hover:text-ink;
   }
   .btn-quiet {
     @apply font-normal text-muted underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink;
   }
+  .link {
+    @apply font-semibold text-pitch underline underline-offset-4 hover:text-ink;
+  }
   .field {
-    @apply min-h-11 w-full rounded-lg border border-muted/50 bg-white px-3 py-2 hover:border-ink;
+    @apply min-h-12 w-full rounded-lg border border-muted/50 bg-white px-3 py-2 text-ink hover:border-ink;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-white;
+  }
+  input.field, select.field {
+    @apply h-12;
   }
   /* One hour that can be booked */
   .slot {
-    @apply flex min-h-11 items-center justify-center rounded-lg border border-muted/40 tabular-nums transition-colors;
+    @apply flex min-h-11 items-center justify-center rounded-lg border border-muted/40 bg-white tabular-nums transition-colors;
   }
   .slot-free {
-    @apply hover:border-pitch hover:text-pitch;
+    @apply hover:border-ink hover:bg-lime;
   }
   .slot-chosen {
-    @apply border-pitch bg-pitch font-semibold text-white;
+    @apply border-ink bg-ink font-semibold text-lime;
   }
   .slot-taken {
-    @apply border-transparent text-muted/60 line-through;
+    @apply border-transparent bg-transparent text-muted/60 line-through;
   }
 }
