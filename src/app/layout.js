@@ -5,7 +5,7 @@ import Navbar from '@/components/Navbar';
 import './globals.css';
 
 // One font family for everything. It was drawn for Bangla and Latin, so it has a real ৳ sign.
-const anek = Anek_Bangla({ variable: '--font-anek', subsets: ['latin', 'bengali'], axes: ['wdth'] });
+const anek = Anek_Bangla({ variable: '--font-anek', subsets: ['latin', 'bengali'] });
 
 export const metadata = {
   title: { default: 'TurfKhela: book a turf by the hour', template: '%s | TurfKhela' },
@@ -19,11 +19,10 @@ export default function RootLayout({ children }) {
         <Providers>
           <Navbar />
           <main className="flex-1">{children}</main>
-          <footer className="bg-ink text-white">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-6">
+          <footer className="border-t border-line text-sm text-muted">
+            <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-6">
               <p className="mr-auto">TurfKhela. All times are in Bangladesh time.</p>
-              <Link href="/turfs" className="py-2 underline underline-offset-4">Turfs</Link>
-              <Link href="/privacy" className="py-2 underline underline-offset-4">Privacy policy</Link>
+              <Link href="/privacy" className="py-2 hover:text-ink">Privacy policy</Link>
             </div>
           </footer>
         </Providers>

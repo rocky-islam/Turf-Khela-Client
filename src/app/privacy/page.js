@@ -11,17 +11,17 @@ const SECTIONS = [
 
 export default function PrivacyPage() {
   return (
-    <article className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="page-title">Privacy policy</h1>
+    <article className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
+      <h1>Privacy policy</h1>
       <p className="mt-2 text-muted">Last updated: 24 December 2026</p>
       {SECTIONS.map(([title, text]) => (
         <section key={title} className="mt-8">
-          <h2 className="text-2xl">{title}</h2>
+          <h2 className="text-xl">{title}</h2>
           <p className="mt-2">{text}</p>
         </section>
       ))}
       <section className="mt-8">
-        <h2 className="text-2xl">Questions, or deleting your data</h2>
+        <h2 className="text-xl">Questions, or deleting your data</h2>
         <p className="mt-2">
           Open an issue on our{' '}
           <a href="https://github.com/rocky-islam/Turf-Khela-Client/issues" className="font-semibold text-pitch underline">

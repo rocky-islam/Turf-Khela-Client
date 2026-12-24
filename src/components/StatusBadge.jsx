@@ -1,16 +1,18 @@
-const COLORS = {
-  Pending: 'bg-willow text-ink',
-  Paid: 'bg-[#dbe9ff] text-[#173f7a]',
-  Approved: 'bg-lime text-ink',
-  Completed: 'bg-ink text-white',
-  Cancelled: 'bg-chalk text-muted',
+// The database words are short. People need to know what happens next.
+const STATUS_LABELS = {
+  Pending: 'Waiting for payment',
+  Paid: 'Waiting for approval',
+  Approved: 'Approved',
+  Completed: 'Completed',
+  Cancelled: 'Cancelled',
 };
+const COLORS = { Approved: 'text-pitch', Completed: 'text-muted', Cancelled: 'text-muted' };
 
 export default function StatusBadge({ status }) {
-  return <span className={`inline-block rounded px-2.5 py-1 text-sm leading-tight font-semibold ${COLORS[status]}`}>{status}</span>;
+  return <span className={`font-semibold ${COLORS[status] || ''}`}>{STATUS_LABELS[status]}</span>;
 }
 
 const PAYMENT_LABELS = {
-  unpaid: 'Not paid', paid: 'Paid', refunded: 'Refunded', refund_failed: 'Refund failed',
+  unpaid: 'not paid', paid: 'paid', refunded: 'refunded', refund_failed: 'refund failed',
 };
 export const paymentLabel = (paymentStatus) => PAYMENT_LABELS[paymentStatus];

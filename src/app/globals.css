@@ -1,23 +1,13 @@
 @import 'tailwindcss';
 
-/* The colours come from the logo. Lime has one meaning: this hour is free, or book it. */
+/* White page, dark text, and one green. Green means: press this, or this is your choice. */
 @theme inline {
   --color-ink: #0b2a22;
   --color-pitch: #14693a;
-  --color-chalk: #eff4f0;
-  --color-line: #cfdcd4;
-  --color-muted: #4c6158;
-  --color-lime: #5be83f;
-  --color-willow: #eccb95;
+  --color-line: #dde5e0;
+  --color-muted: #56685f;
   --color-foul: #b3261e;
   --font-sans: var(--font-anek);
-}
-
-/* Anek Bangla can change its width: 75% is narrow like a team shirt, 100% is for reading */
-@utility narrow {
-  font-stretch: 75%;
-  font-weight: 700;
-  line-height: 1;
 }
 
 @layer base {
@@ -25,51 +15,50 @@
     @apply bg-white text-ink font-sans;
   }
   h1, h2, h3 {
-    @apply narrow text-balance;
+    @apply font-semibold text-balance;
+  }
+  h1 {
+    @apply text-3xl;
+  }
+  h2 {
+    @apply text-xl;
   }
   button:not(:disabled), select {
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--color-lime);
+    outline: 2px solid var(--color-pitch);
     outline-offset: 2px;
-    box-shadow: 0 0 0 2px var(--color-ink);
   }
 }
 
 @layer components {
-  .btn-primary, .btn-lime, .btn-outline, .btn-danger {
-    @apply inline-flex min-h-11 items-center justify-center rounded-md px-5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  .btn-primary, .btn-outline, .btn-quiet {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-primary {
-    @apply bg-pitch text-white hover:bg-ink;
-  }
-  .btn-lime {
-    @apply bg-lime text-ink hover:bg-ink hover:text-white;
+    @apply bg-pitch px-5 text-white hover:bg-ink;
   }
   .btn-outline {
-    @apply border border-line bg-white text-ink hover:border-ink;
+    @apply border border-line px-5 hover:border-ink;
   }
-  .btn-danger {
-    @apply border border-foul/40 bg-white text-foul hover:border-foul;
+  .btn-quiet {
+    @apply font-normal text-muted underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink;
   }
   .field {
-    @apply min-h-11 w-full rounded-md border border-muted/60 bg-white px-3 py-2 text-ink;
+    @apply min-h-11 w-full rounded-lg border border-muted/50 bg-white px-3 py-2 hover:border-ink;
   }
-  .panel {
-    @apply rounded-lg border border-line bg-white;
-  }
-  .page-title {
-    @apply text-4xl sm:text-5xl;
-  }
-  /* One hour on a slot board, on the home page and on the turf page */
+  /* One hour that can be booked */
   .slot {
-    @apply narrow flex min-h-11 items-center justify-center rounded-md text-xl tabular-nums transition-colors;
+    @apply flex min-h-11 items-center justify-center rounded-lg border border-muted/40 tabular-nums transition-colors;
   }
   .slot-free {
-    @apply bg-lime text-ink hover:bg-white;
+    @apply hover:border-pitch hover:text-pitch;
+  }
+  .slot-chosen {
+    @apply border-pitch bg-pitch font-semibold text-white;
   }
   .slot-taken {
-    @apply font-normal text-white/60 line-through;
+    @apply border-transparent text-muted/60 line-through;
   }
 }
